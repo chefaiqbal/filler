@@ -1,0 +1,9 @@
+
+*
+
+!.gitignore
+
+!docker_image/
+!docker_image/solution/
+!docker_image/solution/**
+docker_image/solution/target/
