@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Filler Game Visualizer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        .file-input-label {
+            background: #4299e1;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .file-input-label:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+        }
+        
+        button {
+            padding: 12px 20px;
+            margin: 5px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            min-width: 100px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-primary { background: #48bb78; color: white; }
+        .btn-secondary { background: #ed8936; color: white; }
+        .btn-info { background: #4299e1; color: white; }
+        .btn-danger { background: #f56565; color: white; }
+        
+        .game-info {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+            border-left: 5px solid #4299e1;
+        }
+        
+        .game-info h3 {
+            margin: 0;
+            color: #2d3748;
+            font-size: 1.4em;
+        }
+        
+        .score-display {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 10px 0;
+        }
+        
+        .player-score {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .player1-score {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .player2-score {
+            background: #bee3f8;
+            color: #2b6cb0;
+        }
+        
+        .board-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .board {
+            display: inline-block;
+            border: 3px solid #2d3748;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .row {
+            display: flex;
+        }
+        
+        .cell {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.3);
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+            position: relative;
+        }
+        
+        .player1 { 
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .player1-old {
+            background: linear-gradient(135deg, #ff8e8e, #ff7979);
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .player2 { 
+            background: linear-gradient(135deg, #4ecdc4, #45b7aa);
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .player2-old {
+            background: linear-gradient(135deg, #70d8d0, #5cb3ac);
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .empty { 
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            color: #6c757d;
+        }
+        
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+        
+        .speed-slider {
+            width: 150px;
+            height: 5px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .speed-slider:hover {
+            opacity: 1;
+        }
+        
+        .instructions {
+            background: #edf2f7;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .instructions h4 {
+            color: #2d3748;
+            margin-top: 0;
+        }
+        
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .instructions li {
+            padding: 5px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .instructions li:last-child {
+            border-bottom: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2em;
+            color: #666;
+        }
+        
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Filler Game Visualizer</h1>
+        
+        <div class="controls">
+            <div class="file-input-wrapper">
+                <input type="file" id="logFile" accept=".txt">
+                <label for="logFile" class="file-input-label">📁 Choose Log File</label>
+            </div>
+            <button onclick="parseLog()" class="btn-primary">🔄 Load Game</button>
+            <button onclick="prevMove()" id="prevBtn" class="btn-secondary" disabled>⏮️ Previous</button>
+            <button onclick="nextMove()" id="nextBtn" class="btn-secondary" disabled>⏭️ Next</button>
+            <button onclick="toggleAutoPlay()" id="autoBtn" class="btn-info" disabled>▶️ Auto Play</button>
+            <button onclick="resetGame()" id="resetBtn" class="btn-danger" disabled>🔄 Reset</button>
+        </div>
+
+        <div class="speed-control">
+            <label for="speedSlider">Speed:</label>
+            <input type="range" id="speedSlider" class="speed-slider" min="100" max="2000" value="800" step="100">
+            <span id="speedValue">800ms</span>
+        </div>
+        
+        <div id="gameInfo" class="game-info" style="display: none;">
+            <h3 id="moveCounter">No game loaded</h3>
+            <div class="score-display">
+                <div class="player-score player1-score">
+                    <span id="player1Score">Player 1: 0</span>
+                </div>
+                <div class="player-score player2-score">
+                    <span id="player2Score">Player 2: 0</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="board-container">
+            <div id="board" class="loading">
+                Select a log file to visualize the game
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h4>📋 Instructions:</h4>
+            <ul>
+                <li><strong>Load Game:</strong> Click "Choose Log File" and select your filler game log file</li>
+                <li><strong>Navigate:</strong> Use Previous/Next buttons to step through moves</li>
+                <li><strong>Auto Play:</strong> Watch the game automatically with adjustable speed</li>
+                <li><strong>Legend:</strong> 
+                    <span style="background: #ff6b6b; color: white; padding: 2px 6px; border-radius: 3px; margin: 0 5px;">@/a</span> Player 1, 
+                    <span style="background: #4ecdc4; color: white; padding: 2px 6px; border-radius: 3px; margin: 0 5px;">$/s</span> Player 2
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let gameStates = [];
+        let currentMove = 0;
+        let autoInterval = null;
+        let isAutoPlaying = false;
+
+        // Speed control
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        
+        speedSlider.addEventListener('input', function() {
+            speedValue.textContent = this.value + 'ms';
+        });
+
+        // File input change handler
+        document.getElementById('logFile').addEventListener('change', function() {
+            const fileName = this.files[0] ? this.files[0].name : 'No file selected';
+            document.querySelector('.file-input-label').textContent = '📁 ' + fileName;
+        });
+
+        function parseLog() {
+            const file = document.getElementById('logFile').files[0];
+            if (!file) {
+                showError('Please select a log file first');
+                return;
+            }
+
+            document.getElementById('board').innerHTML = '<div class="loading">Loading game...</div>';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const content = e.target.result;
+                    parseGameLog(content);
+                    if (gameStates.length > 0) {
+                        displayMove(0);
+                        enableControls();
+                        document.getElementById('gameInfo').style.display = 'block';
+                    } else {
+                        showError('No valid game states found in the log file');
+                    }
+                } catch (error) {
+                    showError('Error parsing log file: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function parseGameLog(content) {
+            gameStates = [];
+            const lines = content.split('\n');
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                if (line.startsWith('Anfield')) {
+                    const parts = line.split(' ');
+                    const boardWidth = parseInt(parts[1]);
+                    const boardHeight = parseInt(parts[2].replace(':', ''));
+                    
+                    // Skip header line with column numbers
+                    i++;
+                    
+                    // Read board
+                    const currentBoard = [];
+                    for (let row = 0; row < boardHeight && i + 1 < lines.length; row++) {
+                        i++;
+                        const boardLine = lines[i];
+                        if (boardLine && boardLine.length > 4) {
+                            const rowData = boardLine.substring(4, 4 + boardWidth).split('');
+                            currentBoard.push(rowData);
+                        }
+                    }
+                    
+                    if (currentBoard.length > 0) {
+                        gameStates.push({
+                            board: JSON.parse(JSON.stringify(currentBoard)),
+                            move: gameStates.length
+                        });
+                    }
+                }
+            }
+        }
+
+        function calculateScore(board) {
+            let player1Score = 0;
+            let player2Score = 0;
+            
+            board.forEach(row => {
+                row.forEach(cell => {
+                    if (cell === '@' || cell === 'a') player1Score++;
+                    else if (cell === '$' || cell === 's') player2Score++;
+                });
+            });
+            
+            return { player1Score, player2Score };
+        }
+
+        function displayMove(moveIndex) {
+            if (!gameStates[moveIndex]) return;
+            
+            currentMove = moveIndex;
+            const state = gameStates[moveIndex];
+            
+            // Update move counter
+            document.getElementById('moveCounter').textContent = 
+                `Move ${moveIndex + 1} of ${gameStates.length}`;
+            
+            // Calculate and display scores
+            const scores = calculateScore(state.board);
+            document.getElementById('player1Score').textContent = `Player 1: ${scores.player1Score}`;
+            document.getElementById('player2Score').textContent = `Player 2: ${scores.player2Score}`;
+            
+            // Display board
+            const boardDiv = document.getElementById('board');
+            boardDiv.innerHTML = '';
+            boardDiv.className = 'board';
+            
+            state.board.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'row';
+                
+                row.forEach(cell => {
+                    const cellDiv = document.createElement('div');
+                    cellDiv.className = 'cell';
+                    cellDiv.textContent = cell;
+                    
+                    switch(cell) {
+                        case '@':
+                            cellDiv.className += ' player1';
+                            break;
+                        case 'a':
+                            cellDiv.className += ' player1-old';
+                            break;
+                        case '$':
+                            cellDiv.className += ' player2';
+                            break;
+                        case 's':
+                            cellDiv.className += ' player2-old';
+                            break;
+                        default:
+                            cellDiv.className += ' empty';
+                    }
+                    
+                    rowDiv.appendChild(cellDiv);
+                });
+                
+                boardDiv.appendChild(rowDiv);
+            });
+            
+            // Update button states
+            document.getElementById('prevBtn').disabled = (moveIndex === 0);
+            document.getElementById('nextBtn').disabled = (moveIndex === gameStates.length - 1);
+        }
+
+        function prevMove() {
+            if (currentMove > 0) {
+                displayMove(currentMove - 1);
+            }
+        }
+
+        function nextMove() {
+            if (currentMove < gameStates.length - 1) {
+                displayMove(currentMove + 1);
+            }
+        }
+
+        function toggleAutoPlay() {
+            if (isAutoPlaying) {
+                stopAutoPlay();
+            } else {
+                startAutoPlay();
+            }
+        }
+
+        function startAutoPlay() {
+            if (currentMove >= gameStates.length - 1) {
+                currentMove = 0;
+                displayMove(currentMove);
+            }
+            
+            const speed = parseInt(speedSlider.value);
+            autoInterval = setInterval(() => {
+                if (currentMove < gameStates.length - 1) {
+                    nextMove();
+                } else {
+                    stopAutoPlay();
+                }
+            }, speed);
+            
+            isAutoPlaying = true;
+            document.getElementById('autoBtn').innerHTML = '⏸️ Pause';
+            document.getElementById('autoBtn').className = 'btn-danger';
+        }
+
+        function stopAutoPlay() {
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+            }
+            isAutoPlaying = false;
+            document.getElementById('autoBtn').innerHTML = '▶️ Auto Play';
+            document.getElementById('autoBtn').className = 'btn-info';
+        }
+
+        function resetGame() {
+            stopAutoPlay();
+            if (gameStates.length > 0) {
+                displayMove(0);
+            }
+        }
+
+        function enableControls() {
+            document.getElementById('prevBtn').disabled = false;
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('autoBtn').disabled = false;
+            document.getElementById('resetBtn').disabled = false;
+        }
+
+        function showError(message) {
+            const boardDiv = document.getElementById('board');
+            boardDiv.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (gameStates.length === 0) return;
+            
+            switch(event.code) {
+                case 'ArrowLeft':
+                    prevMove();
+                    break;
+                case 'ArrowRight':
+                    nextMove();
+                    break;
+                case 'Space':
+                    event.preventDefault();
+                    toggleAutoPlay();
+                    break;
+                case 'KeyR':
+                    resetGame();
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>
