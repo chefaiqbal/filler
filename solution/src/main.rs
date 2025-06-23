@@ -145,14 +145,117 @@ fn find_best_position(
     let board_height = board.len();
     let board_width = board[0].len();
     
+    let mut best_score = i32::MIN;
+    let mut best_position = None;
+    
     // Try every position on the board
     for board_y in 0..board_height {
         for board_x in 0..board_width {
             if can_place_tile(board, tile, board_x, board_y, ally1, ally2, enemy1, enemy2) {
-                return Some((board_x, board_y));
+                let score = evaluate_position(board, tile, board_x, board_y, ally1, ally2, enemy1, enemy2);
+                if score > best_score {
+                    best_score = score;
+                    best_position = Some((board_x, board_y));
+                }
             }
         }
     }
     
-    None
+    best_position
+}
+
+fn evaluate_position(
+    board: &[Vec<char>],
+    tile: &[Vec<char>],
+    start_x: usize,
+    start_y: usize,
+    ally1: char,
+    ally2: char,
+    enemy1: char,
+    enemy2: char,
+) -> i32 {
+    let mut score = 0;
+    let tile_height = tile.len();
+    let tile_width = if tile_height > 0 { tile[0].len() } else { 0 };
+    let board_height = board.len();
+    let board_width = board[0].len();
+    
+    let mut tiles_placed = 0;
+    let mut enemy_adjacent_count = 0;
+    let mut enemy_blocking_count = 0;
+    
+    for tile_y in 0..tile_height {
+        for tile_x in 0..tile_width {
+            if tile[tile_y][tile_x] == '#' || tile[tile_y][tile_x] == 'O' {
+                tiles_placed += 1;
+                let board_x = start_x + tile_x;
+                let board_y = start_y + tile_y;
+                
+                // Distance to center (prefer expanding toward center)
+                let center_x = board_width / 2;
+                let center_y = board_height / 2;
+                let distance_to_center = ((board_x as i32 - center_x as i32).abs() + 
+                                        (board_y as i32 - center_y as i32).abs()) as i32;
+                score -= distance_to_center / 2;
+                
+                // Check all 8 directions for strategic value
+                for dx in -1..=1 {
+                    for dy in -1..=1 {
+                        if dx == 0 && dy == 0 { continue; }
+                        
+                        let nx = board_x as i32 + dx;
+                        let ny = board_y as i32 + dy;
+                        
+                        if nx >= 0 && ny >= 0 && ny < board_height as i32 && nx < board_width as i32 {
+                            let cell = board[ny as usize][nx as usize];
+                            
+                            // Aggressive: get close to enemies
+                            if cell == enemy1 || cell == enemy2 {
+                                if dx.abs() + dy.abs() == 1 { // Adjacent (not diagonal)
+                                    enemy_adjacent_count += 1;
+                                    score += 100; // High bonus for being next to enemy
+                                } else {
+                                    score += 30; // Bonus for being near enemy
+                                }
+                            }
+                            
+                            // Defensive: block enemy expansion paths
+                            if cell == '.' {
+                                // Check if this empty space is near enemy
+                                for dx2 in -1..=1 {
+                                    for dy2 in -1..=1 {
+                                        let nx2 = nx + dx2;
+                                        let ny2 = ny + dy2;
+                                        if nx2 >= 0 && ny2 >= 0 && ny2 < board_height as i32 && nx2 < board_width as i32 {
+                                            let cell2 = board[ny2 as usize][nx2 as usize];
+                                            if cell2 == enemy1 || cell2 == enemy2 {
+                                                enemy_blocking_count += 1;
+                                                score += 50; // Bonus for blocking enemy expansion
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    // Heavy bonus for placing more tiles
+    score += tiles_placed * 200;
+    
+    // Extra bonus for positions that are both aggressive and defensive
+    if enemy_adjacent_count > 0 && enemy_blocking_count > 0 {
+        score += 150;
+    }
+    
+    // Bonus for placing larger pieces (area control)
+    if tiles_placed >= 3 {
+        score += 75;
+    }
+    
+    score
 }
