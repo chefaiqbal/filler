@@ -324,7 +324,7 @@
         let autoInterval = null;
         let isAutoPlaying = false;
 
-        // Speed control
+         
         const speedSlider = document.getElementById('speedSlider');
         const speedValue = document.getElementById('speedValue');
         
@@ -332,7 +332,7 @@
             speedValue.textContent = this.value + 'ms';
         });
 
-        // File input change handler
+         
         document.getElementById('logFile').addEventListener('change', function() {
             const fileName = this.files[0] ? this.files[0].name : 'No file selected';
             document.querySelector('.file-input-label').textContent = '📁 ' + fileName;
@@ -378,10 +378,10 @@
                     const boardWidth = parseInt(parts[1]);
                     const boardHeight = parseInt(parts[2].replace(':', ''));
                     
-                    // Skip header line with column numbers
+                     
                     i++;
                     
-                    // Read board
+                     
                     const currentBoard = [];
                     for (let row = 0; row < boardHeight && i + 1 < lines.length; row++) {
                         i++;
@@ -422,16 +422,16 @@
             currentMove = moveIndex;
             const state = gameStates[moveIndex];
             
-            // Update move counter
+             
             document.getElementById('moveCounter').textContent = 
                 `Move ${moveIndex + 1} of ${gameStates.length}`;
             
-            // Calculate and display scores
+             
             const scores = calculateScore(state.board);
             document.getElementById('player1Score').textContent = `Player 1: ${scores.player1Score}`;
             document.getElementById('player2Score').textContent = `Player 2: ${scores.player2Score}`;
             
-            // Display board
+             
             const boardDiv = document.getElementById('board');
             boardDiv.innerHTML = '';
             boardDiv.className = 'board';
@@ -468,7 +468,7 @@
                 boardDiv.appendChild(rowDiv);
             });
             
-            // Update button states
+             
             document.getElementById('prevBtn').disabled = (moveIndex === 0);
             document.getElementById('nextBtn').disabled = (moveIndex === gameStates.length - 1);
         }
@@ -542,7 +542,7 @@
             boardDiv.innerHTML = `<div class="error">${message}</div>`;
         }
 
-        // Keyboard shortcuts
+         
         document.addEventListener('keydown', function(event) {
             if (gameStates.length === 0) return;
             

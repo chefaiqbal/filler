@@ -22,10 +22,8 @@
 - [📦 Project Structure](#-project-structure)
 - [🚀 Quick Start](#-quick-start)
 - [🐳 Docker Usage](#-docker-usage)
-- [🏗️ Building & Running](#️-building--running)
 - [📊 Game Visualization](#-game-visualization)
 - [🎮 Game Rules](#-game-rules)
-- [📈 Performance](#-performance)
 
 
 ---
@@ -66,18 +64,16 @@ filler/
 ├── 📋 project.md             # Project requirements
 ├── 📄 log.txt                # Game logs (generated)
 ├── 🎮 linux_game_engine      # Game engine (Linux)
-├── 🍎 m1_game_engine         # Game engine (Apple M1)
 ├── 🤖 linux_robots/          # Pre-built bots (Linux)
 │   ├── bender
 │   ├── h2_d2
 │   ├── terminator
 │   └── wall_e
-├── 🍎 m1_robots/             # Pre-built bots (Apple M1)
 ├── 🗺️ maps/                  # Game maps
 │   ├── map00 (15x20)
 │   ├── map01 (24x40)
 │   └── map02 (100x100)
-└── 💡 solution/              # Your bot implementation
+└── 💡 solution/              # bot implementation
     ├── 📦 Cargo.toml
     ├── 🔐 Cargo.lock
     ├── 🎯 src/main.rs
@@ -107,7 +103,10 @@ cargo build --release
 
 # Run a game
 cd ..
-./linux_game_engine -f maps/map01 -p1 linux_robots/bender -p2 solution/target/release/filler_bot
+# Run against different opponents
+./linux_game_engine -f maps/map00 -p1 linux_robots/bender -p2 solution/target/release/filler_bot
+./linux_game_engine -f maps/map01 -p1 linux_robots/h2_d2 -p2 solution/target/release/filler_bot
+./linux_game_engine -f maps/map02 -p1 linux_robots/wall_e -p2 solution/target/release/filler_bot
 ```
 
 ---
@@ -131,6 +130,7 @@ cd solution
 cargo build --release
 
 # Run against different opponents
+cd ..
 ./linux_game_engine -f maps/map00 -p1 linux_robots/bender -p2 solution/target/release/filler_bot
 ./linux_game_engine -f maps/map01 -p1 linux_robots/h2_d2 -p2 solution/target/release/filler_bot
 ./linux_game_engine -f maps/map02 -p1 linux_robots/wall_e -p2 solution/target/release/filler_bot
@@ -139,35 +139,6 @@ cargo build --release
 ./linux_game_engine -f maps/map01 -p1 linux_robots/terminator -p2 solution/target/release/filler_bot
 ```
 
----
-
-## 🏗️ Building & Running
-
-### Local Development (Linux/WSL)
-
-#### Build Your Bot
-```bash
-cd solution
-cargo build --release
-```
-
-#### Run Games & Generate Logs
-```bash
-# Basic game with logging
-./linux_game_engine -f maps/map01 -p1 linux_robots/bender -p2 solution/target/release/filler_bot > log.txt
-
-# Test on different map sizes
-./linux_game_engine -f maps/map00 -p1 linux_robots/h2_d2 -p2 solution/target/release/filler_bot > log_small.txt
-./linux_game_engine -f maps/map02 -p1 linux_robots/wall_e -p2 solution/target/release/filler_bot > log_large.txt
-```
-
-### For Apple M1 Macs
-```bash
-# Use M1-specific binaries
-./m1_game_engine -f maps/map01 -p1 m1_robots/bender -p2 solution/target/release/filler_bot > log.txt
-```
-
----
 
 ## 📊 Game Visualization
 
@@ -229,58 +200,13 @@ Our beautiful web visualizer provides:
 5. 📈 **Scoring**: Count total cells controlled at game end
 
 ### Bot Strategy
-Our bot uses advanced algorithms:
+The bot uses advanced algorithms:
 - 🧠 **Minimax-style evaluation** for position scoring
 - 🎯 **Multi-criteria scoring**: Territory, enemy adjacency, blocking
 - 🛡️ **Defensive positioning** to limit enemy expansion
 - ⚔️ **Aggressive expansion** toward enemy territory
 
 ---
-
-## 📈 Performance
-
-### Bot Capabilities
-- ⚡ **Fast Decision Making**: < 100ms per move
-- 🎯 **Smart Positioning**: Multi-factor evaluation system
-- 🧠 **Strategic Depth**: Considers territory control, blocking, expansion
-- 🏆 **Competitive Performance**: Beats most standard opponents
-
-### Benchmark Results
-| Opponent | Map Size | Win Rate |
-|----------|----------|----------|
-| 🤖 Bender | 24x40 | ~85% |
-| 🤖 H2-D2 | 24x40 | ~75% |
-| 🤖 Wall-E | 100x100 | ~70% |
-| 🤖 Terminator | 24x40 | ~45% |
-
----
-
-## 🤝 Contributing
-
-### Development Setup
-```bash
-# Clone repository
-git clone <repo-url>
-cd filler
-
-# Build and test
-cd solution
-cargo build --release
-cargo test
-
-# Run formatter
-cargo fmt
-
-# Run linter
-cargo clippy
-```
-
-### Improving the Bot
-Key areas for enhancement:
-- 🧠 **Deeper Search**: Implement minimax with alpha-beta pruning
-- 🎯 **Pattern Recognition**: Identify common board patterns
-- 🎮 **Endgame Strategy**: Optimize for final moves
-- 📊 **Learning**: Implement basic machine learning
 
 ---
 
